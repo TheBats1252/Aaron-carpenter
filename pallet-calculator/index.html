@@ -127,7 +127,7 @@
     <h2><span class="tag">4</span> Will it fit? <span class="opt">optional</span></h2>
     <div class="grid">
       <div class="field"><label for="maxH">Slot / max height</label><input id="maxH" type="number" inputmode="decimal" step="any" min="0"><span class="unit">in</span></div>
-      <div class="field"><label for="maxWt">Max weight</label><input id="maxWt" type="number" inputmode="decimal" step="any" min="0"><span class="unit">lb</span></div>
+      <div class="field"><label for="maxWt">Max weight</label><input id="maxWt" type="number" inputmode="decimal" step="any" min="0" value="2500"><span class="unit">lb</span></div>
     </div>
     <div class="grid" style="margin-top:10px">
       <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--text);margin:0;grid-column:1/-1">
@@ -135,6 +135,7 @@
         Max height includes the pallet base
       </label>
     </div>
+    <p class="hint">Max weight starts at <b>2,500 lb</b>, the most a pallet in the racking can weigh. Change it if a spot has a different limit.</p>
     <div class="alerts" id="fitAlerts"></div>
   </section>
 
@@ -177,7 +178,7 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var ids = ["cL","cW","cH","cWt","ti","hi","pL","pW","actual","pBase","pTare","maxH","maxWt","mH","mWt"];
-  var defaults = {pL:"48", pW:"40", pBase:"6", pTare:"0"};
+  var defaults = {pL:"48", pW:"40", pBase:"6", pTare:"0", maxWt:"2500"};
 
   function num(id){
     var v = $(id).value.trim();
