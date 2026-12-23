@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a1424">
+<title>Pallet Calculator</title>
+<style>
+  :root{
+    --bg:#141019; --card:#1f1a28; --card2:#262033; --line:#3a3150;
+    --text:#ece8f3; --muted:#a59cb8; --accent:#a678ff; --accent2:#7c4dff;
+    --ok:#4cc38a; --warn:#f2b84b; --bad:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 48px}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 2px 14px}
+  h1{font-size:1.45rem;margin:0;letter-spacing:.2px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);font-size:.85rem}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 14px}
+  .card h2{font-size:1rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .card h2 .tag{font-size:.7rem;font-weight:600;color:var(--bg);background:var(--accent);border-radius:999px;padding:2px 8px}
+  .card h2 .opt{font-size:.72rem;font-weight:500;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:560px){.grid.g4{grid-template-columns:repeat(4,1fr)}.grid.g3{grid-template-columns:repeat(3,1fr)}}
+  label{display:block;font-size:.78rem;color:var(--muted);margin:0 0 4px}
+  .field{position:relative}
+  input{width:100%;background:var(--card2);color:var(--text);border:1px solid var(--line);border-radius:10px;
+    padding:11px 42px 11px 12px;font-size:1.05rem;outline:none;-moz-appearance:textfield}
+  input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(166,120,255,.2)}
+  .unit{position:absolute;right:11px;bottom:12px;font-size:.78rem;color:var(--muted);pointer-events:none}
+  .calcbox{background:var(--card2);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;min-height:46px}
+  .calcbox b{font-size:1.15rem}
+  .hint{font-size:.76rem;color:var(--muted);margin:8px 2px 0}
+  .results{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  @media(min-width:560px){.results{grid-template-columns:repeat(3,1fr)}}
+  .r{background:var(--card2);border-radius:10px;padding:10px 12px}
+  .r .k{font-size:.74rem;color:var(--muted)}
+  .r .v{font-size:1.25rem;font-weight:700;margin-top:2px;word-break:break-word}
+  .r .v small{font-size:.75rem;font-weight:500;color:var(--muted)}
+  .r.big{grid-column:1/-1;background:linear-gradient(135deg,#2c2140,#231c31);border:1px solid #4a3a6a}
+  .r.big .v{font-size:1.5rem;color:#d9c8ff}
+  .alerts{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+  .al{border-radius:10px;padding:8px 11px;font-size:.88rem;border:1px solid}
+  .al.ok{color:#bff0d7;border-color:#2f6b50;background:#17301f}
+  .al.warn{color:#ffe3ad;border-color:#7a5c22;background:#2e2412}
+  .al.bad{color:#ffd0d0;border-color:#7a2b2b;background:#331616}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
+  button{flex:1;min-width:140px;border:0;border-radius:10px;padding:12px;font-size:1rem;font-weight:600;cursor:pointer}
+  .primary{background:var(--accent2);color:#fff}
+  .ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  details{margin-top:2px}
+  summary{cursor:pointer;color:var(--accent);font-size:.9rem;margin:4px 2px}
+  .help p,.help li{font-size:.86rem;color:var(--muted)}
+  .help code{color:var(--text)}
+  footer{color:var(--muted);font-size:.75rem;text-align:center;margin-top:10px}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--accent2);color:#fff;
+    padding:10px 16px;border-radius:999px;font-size:.9rem;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Pallet <span>Calculator</span></h1>
+    <div class="sub">inches · lbs · cu ft</div>
+  </header>
+
+  <!-- CASE -->
+  <section class="card">
+    <h2><span class="tag">1</span> Case</h2>
+    <div class="grid g4">
+      <div class="field"><label for="cL">Length</label><input id="cL" type="number" inputmode="decimal" step="any" min="0"><span class="unit">in</span></div>
+      <div class="field"><label for="cW">Width</label><input id="cW" type="number" inputmode="decimal" step="any" min="0"><span class="unit">in</span></div>
+      <div class="field"><label for="cH">Height</label><input id="cH" type="number" inputmode="decimal" step="any" min="0"><span class="unit">in</span></div>
+      <div class="field"><label for="cWt">Weight</label><input id="cWt" type="number" inputmode="decimal" step="any" min="0"><span class="unit">lb</span></div>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div><label>Case cube</label><div class="calcbox"><b id="oCaseCube">–</b> <small class="sub">cu ft</small></div></div>
+      <div><label>Case footprint</label><div class="calcbox"><b id="oCaseFoot">–</b> <small class="sub">sq in</small></div></div>
+    </div>
+  </section>
+
+  <!-- PALLET / LPN -->
+  <section class="card">
+    <h2><span class="tag">2</span> Pallet / LPN</h2>
+    <div class="grid g4">
+      <div class="field"><label for="ti">TI (cases per layer)</label><input id="ti" type="number" inputmode="numeric" step="1" min="0"></div>
+      <div class="field"><label for="hi">HI (layers)</label><input id="hi" type="number" inputmode="numeric" step="1" min="0"></div>
+      <div class="field"><label for="pL">Pallet length</label><input id="pL" type="number" inputmode="decimal" step="any" min="0" value="48"><span class="unit">in</span></div>
+      <div class="field"><label for="pW">Pallet width</label><input id="pW" type="number" inputmode="decimal" step="any" min="0" value="40"><span class="unit">in</span></div>
+    </div>
+    <div class="grid g3" style="margin-top:10px">
+      <div class="field"><label for="actual">Actual cases <span class="opt">(partial pallet)</span></label><input id="actual" type="number" inputmode="numeric" step="1" min="0" placeholder="blank = full"></div>
+      <div class="field"><label for="pBase">Pallet base height</label><input id="pBase" type="number" inputmode="decimal" step="any" min="0" value="6"><span class="unit">in</span></div>
+      <div class="field"><label for="pTare">Empty pallet weight</label><input id="pTare" type="number" inputmode="decimal" step="any" min="0" value="0"><span class="unit">lb</span></div>
+    </div>
+    <p class="hint">Leave <b>Actual cases</b> blank for a full TI × HI pallet. Empty pallet weight is optional. A wood pallet is often around 35–50 lb; leave it at 0 if your system tracks product weight only.</p>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="card">
+    <h2><span class="tag">3</span> LPN results</h2>
+    <div class="results">
+      <div class="r big"><div class="k">Summary</div><div class="v" id="oSummary">Enter case size and TI / HI</div></div>
+      <div class="r"><div class="k">Cases</div><div class="v" id="oCases">–</div></div>
+      <div class="r"><div class="k">Layers</div><div class="v" id="oLayers">–</div></div>
+      <div class="r"><div class="k">Length × Width</div><div class="v" id="oLW">–</div></div>
+      <div class="r"><div class="k">Height (product only)</div><div class="v" id="oH">–</div></div>
+      <div class="r"><div class="k">Height (with pallet)</div><div class="v" id="oHP">–</div></div>
+      <div class="r"><div class="k">Weight (product)</div><div class="v" id="oWt">–</div></div>
+      <div class="r"><div class="k">Weight (with pallet)</div><div class="v" id="oWtP">–</div></div>
+      <div class="r"><div class="k">Cube (cases × case cube)</div><div class="v" id="oCube">–</div></div>
+      <div class="r"><div class="k">Cube (pallet footprint)</div><div class="v" id="oFootCube">–</div></div>
+      <div class="r"><div class="k">Layer coverage</div><div class="v" id="oCover">–</div></div>
+      <div class="r"><div class="k">Fill (product ÷ footprint)</div><div class="v" id="oFill">–</div></div>
+      <div class="r"><div class="k">Last layer</div><div class="v" id="oLast">–</div></div>
+    </div>
+    <div class="alerts" id="alerts"></div>
+  </section>
+
+  <!-- LIMITS -->
+  <section class="card">
+    <h2><span class="tag">4</span> Will it fit? <span class="opt">optional</span></h2>
+    <div class="grid">
+      <div class="field"><label for="maxH">Slot / max height</label><input id="maxH" type="number" inputmode="decimal" step="any" min="0"><span class="unit">in</span></div>
+      <div class="field"><label for="maxWt">Max weight</label><input id="maxWt" type="number" inputmode="decimal" step="any" min="0"><span class="unit">lb</span></div>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <label style="display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--text);margin:0;grid-column:1/-1">
+        <input id="maxHincl" type="checkbox" checked style="width:auto;padding:0;margin:0">
+        Max height includes the pallet base
+      </label>
+    </div>
+    <div class="alerts" id="fitAlerts"></div>
+  </section>
+
+  <!-- VENDOR CHECK -->
+  <section class="card">
+    <h2><span class="tag">5</span> Check the vendor's numbers <span class="opt">optional</span></h2>
+    <div class="grid">
+      <div class="field"><label for="mH">Measured height (with pallet)</label><input id="mH" type="number" inputmode="decimal" step="any" min="0"><span class="unit">in</span></div>
+      <div class="field"><label for="mWt">Measured weight (with pallet)</label><input id="mWt" type="number" inputmode="decimal" step="any" min="0"><span class="unit">lb</span></div>
+    </div>
+    <p class="hint">Measure the loaded pallet. This works backwards to show what the case height, layer count and case weight really are, so you can catch bad vendor data.</p>
+    <div class="alerts" id="vendAlerts"></div>
+  </section>
+
+  <div class="btns">
+    <button class="primary" id="copyBtn" type="button">Copy results</button>
+    <button class="ghost" id="resetBtn" type="button">Clear all</button>
+  </div>
+
+  <details class="card help" style="margin-top:14px">
+    <summary>How the math works</summary>
+    <ul>
+      <li><code>Case cube = L × W × H ÷ 1728</code> (cubic inches → cubic feet).</li>
+      <li><code>Cases = TI × HI</code>, or the actual case count for a partial pallet.</li>
+      <li><code>Layers = cases ÷ TI</code>, rounded up. Height uses the number of layers.</li>
+      <li><code>Height (product) = layers × case height</code>. With pallet adds the base height (default 6").</li>
+      <li><code>Weight = cases × case weight</code> (+ empty pallet weight if entered).</li>
+      <li><code>Cube = cases × case cube</code>. Footprint cube = pallet L × W × product height ÷ 1728.</li>
+      <li><code>Layer coverage = TI × case L × case W ÷ (pallet L × W)</code>. Over 100% means the cases can't fit on the pallet without overhang.</li>
+      <li>Vendor check: <code>(measured height − base) ÷ HI</code> = true case height; <code>(measured height − base) ÷ case height</code> = true layer count.</li>
+    </ul>
+    <p>Everything runs on your phone. Nothing you type is saved or sent anywhere.</p>
+  </details>
+
+  <footer>Pallet Calculator · made for Aaron</footer>
+</div>
+<div class="toast" id="toast">Copied</div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var ids = ["cL","cW","cH","cWt","ti","hi","pL","pW","actual","pBase","pTare","maxH","maxWt","mH","mWt"];
+  var defaults = {pL:"48", pW:"40", pBase:"6", pTare:"0"};
+
+  function num(id){
+    var v = $(id).value.trim();
+    if (v === "") return null;
+    var n = parseFloat(v);
+    return (isFinite(n) && n >= 0) ? n : null;
+  }
+  function fmt(n, d){
+    if (n === null || !isFinite(n)) return "–";
+    var s = n.toFixed(d);
+    if (d > 0) s = s.replace(/\.?0+$/, "");
+    return Number(s).toLocaleString("en-US", {maximumFractionDigits: d});
+  }
+  function alertHtml(kind, text){ return '<div class="al ' + kind + '">' + text + '</div>'; }
+
+  var last = null;
+
+  function calc(){
+    var cL = num("cL"), cW = num("cW"), cH = num("cH"), cWt = num("cWt");
+    var ti = num("ti"), hi = num("hi"), pL = num("pL"), pW = num("pW");
+    var actual = num("actual"), base = num("pBase") || 0, tare = num("pTare") || 0;
+    var maxH = num("maxH"), maxWt = num("maxWt"), mH = num("mH"), mWt = num("mWt");
+    var inclBase = $("maxHincl").checked;
+
+    // Case
+    var caseCube = (cL && cW && cH) ? cL * cW * cH / 1728 : null;
+    var caseFoot = (cL && cW) ? cL * cW : null;
+    $("oCaseCube").textContent = fmt(caseCube, 3);
+    $("oCaseFoot").textContent = fmt(caseFoot, 1);
+
+    // Pallet
+    var tiI = ti ? Math.floor(ti) : null, hiI = hi ? Math.floor(hi) : null;
+    var full = (tiI && hiI) ? tiI * hiI : null;
+    var cases = (actual !== null && actual > 0) ? Math.floor(actual) : full;
+    var layers = (cases && tiI) ? Math.ceil(cases / tiI) : (hiI || null);
+    var lastLayer = (cases && tiI) ? (cases - (layers - 1) * tiI) : null;
+
+    var hProd = (layers && cH) ? layers * cH : null;
+    var hPal = hProd !== null ? hProd + base : null;
+    var wProd = (cases && cWt !== null) ? cases * cWt : null;
+    var wPal = wProd !== null ? wProd + tare : null;
+    var cube = (cases && caseCube) ? cases * caseCube : null;
+    var footCube = (pL && pW && hProd) ? pL * pW * hProd / 1728 : null;
+    var coverage = (tiI && caseFoot && pL && pW) ? tiI * caseFoot / (pL * pW) : null;
+    var fill = (cube && footCube) ? cube / footCube : null;
+
+    $("oCases").innerHTML = cases ? fmt(cases,0) + (full && cases !== full ? ' <small>of ' + fmt(full,0) + ' full</small>' : '') : "–";
+    $("oLayers").innerHTML = layers ? fmt(layers,0) + (hiI && layers > hiI ? ' <small>over HI!</small>' : '') : "–";
+    $("oLW").innerHTML = (pL && pW) ? fmt(pL,2) + ' × ' + fmt(pW,2) + ' <small>in</small>' : "–";
+    $("oH").innerHTML = hProd !== null ? fmt(hProd,2) + ' <small>in</small>' : "–";
+    $("oHP").innerHTML = hPal !== null ? fmt(hPal,2) + ' <small>in</small>' : "–";
+    $("oWt").innerHTML = wProd !== null ? fmt(wProd,1) + ' <small>lb</small>' : "–";
+    $("oWtP").innerHTML = wPal !== null ? fmt(wPal,1) + ' <small>lb</small>' : "–";
+    $("oCube").innerHTML = cube !== null ? fmt(cube,3) + ' <small>cu ft</small>' : "–";
+    $("oFootCube").innerHTML = footCube !== null ? fmt(footCube,3) + ' <small>cu ft</small>' : "–";
+    $("oCover").innerHTML = coverage !== null ? fmt(coverage*100,1) + '<small>%</small>' : "–";
+    $("oFill").innerHTML = fill !== null ? fmt(fill*100,1) + '<small>%</small>' : "–";
+    $("oLast").innerHTML = lastLayer !== null ? fmt(lastLayer,0) + ' <small>of ' + fmt(tiI,0) + ' cases</small>' : "–";
+
+    if (cases && hPal !== null){
+      $("oSummary").innerHTML = fmt(cases,0) + ' cs · ' + fmt(pL,2) + '×' + fmt(pW,2) + '×' + fmt(hPal,2) + ' in' +
+        (wPal !== null ? ' · ' + fmt(wPal,1) + ' lb' : '') + (cube !== null ? ' · ' + fmt(cube,3) + ' cu ft' : '');
+    } else {
+      $("oSummary").textContent = "Enter case size and TI / HI";
+    }
+
+    // Alerts
+    var a = [];
+    if (actual !== null && actual > 0 && full && actual > full) a.push(alertHtml("bad", "Actual cases (" + fmt(actual,0) + ") is more than a full TI × HI (" + fmt(full,0) + "). Check the TI / HI."));
+    if (coverage !== null){
+      if (coverage > 1.0001) a.push(alertHtml("bad", "Cases cover " + fmt(coverage*100,1) + "% of the pallet. A layer of " + fmt(tiI,0) + " can't fit on " + fmt(pL,2) + "×" + fmt(pW,2) + " without overhang. TI or case size is probably wrong."));
+      else if (coverage < 0.6) a.push(alertHtml("warn", "Cases only cover " + fmt(coverage*100,1) + "% of the pallet. TI may be too low, or the case size is off."));
+    }
+    if (cL && pL && pW && Math.max(cL, cW || 0) > Math.max(pL, pW)) a.push(alertHtml("warn", "One case side is longer than the pallet. Expect overhang."));
+    if (actual !== null && actual > 0 && Math.floor(actual) !== actual) a.push(alertHtml("warn", "Actual cases rounded down to a whole number."));
+    if ((ti && ti !== Math.floor(ti)) || (hi && hi !== Math.floor(hi))) a.push(alertHtml("warn", "TI and HI should be whole numbers. Decimals were dropped."));
+    $("alerts").innerHTML = a.join("");
+
+    // Fit
+    var f = [];
+    if (maxH !== null && hProd !== null){
+      var compare = inclBase ? hPal : hProd;
+      var diff = maxH - compare;
+      if (diff >= 0) f.push(alertHtml("ok", "Height fits: " + fmt(compare,2) + " in vs " + fmt(maxH,2) + " in max (" + fmt(diff,2) + " in to spare)."));
+      else {
+        var maxLayers = cH ? Math.floor((maxH - (inclBase ? base : 0)) / cH) : null;
+        f.push(alertHtml("bad", "Too tall by " + fmt(-diff,2) + " in (" + fmt(compare,2) + " vs " + fmt(maxH,2) + ")." +
+          (maxLayers !== null && maxLayers >= 0 ? " Max that fits: " + fmt(maxLayers,0) + " layer" + (maxLayers === 1 ? "" : "s") + (tiI ? " = " + fmt(maxLayers * tiI,0) + " cases." : ".") : "")));
+      }
+    }
+    if (maxWt !== null && wPal !== null){
+      var wd = maxWt - wPal;
+      if (wd >= 0) f.push(alertHtml("ok", "Weight OK: " + fmt(wPal,1) + " lb vs " + fmt(maxWt,1) + " lb max."));
+      else f.push(alertHtml("bad", "Over weight by " + fmt(-wd,1) + " lb (" + fmt(wPal,1) + " vs " + fmt(maxWt,1) + ")."));
+    }
+    $("fitAlerts").innerHTML = f.join("");
+
+    // Vendor check
+    var v = [];
+    if (mH !== null){
+      var prodMeasured = mH - base;
+      if (prodMeasured <= 0) v.push(alertHtml("bad", "Measured height is not taller than the pallet base."));
+      else {
+        if (layers) {
+          var trueCaseH = prodMeasured / layers;
+          var kind = (cH && Math.abs(trueCaseH - cH) > Math.max(0.5, cH * 0.05)) ? "warn" : "ok";
+          v.push(alertHtml(kind, "Measured case height ≈ " + fmt(trueCaseH,2) + " in (" + fmt(prodMeasured,2) + " in ÷ " + fmt(layers,0) + " layers)" +
+            (cH ? (kind === "warn" ? ". Entered case height is " + fmt(cH,2) + " in. The vendor's height may be wrong." : ". Matches the entered case height.") : ".")));
+        }
+        if (cH){
+          var trueLayers = prodMeasured / cH;
+          var rl = Math.round(trueLayers);
+          var off = Math.abs(trueLayers - rl) > 0.25;
+          var lk = (layers && rl !== layers) || off ? "warn" : "ok";
+          v.push(alertHtml(lk, "Measured height = about " + fmt(trueLayers,2) + " layers of " + fmt(cH,2) + "-in cases" +
+            (layers ? (rl !== layers ? ". You entered " + fmt(layers,0) + " layers. Check the HI or the case height." : ".") : ".") +
+            (off ? " Not a whole number of layers, so the case height is probably off." : "")));
+        }
+      }
+    }
+    if (mWt !== null && cases){
+      var trueCaseWt = (mWt - tare) / cases;
+      var wk = (cWt && Math.abs(trueCaseWt - cWt) > Math.max(0.5, cWt * 0.10)) ? "warn" : "ok";
+      v.push(alertHtml(wk, "Measured case weight ≈ " + fmt(trueCaseWt,2) + " lb (" + (tare ? "(" + fmt(mWt,1) + " − " + fmt(tare,1) + ")" : fmt(mWt,1)) + " ÷ " + fmt(cases,0) + " cases)" +
+        (cWt ? (wk === "warn" ? ". Entered case weight is " + fmt(cWt,2) + " lb. Check it." : ". Matches the entered case weight.") : ".") +
+        (!tare ? " Add the empty pallet weight in section 2 for a truer number." : "")));
+    }
+    $("vendAlerts").innerHTML = v.join("");
+
+    last = {cL:cL,cW:cW,cH:cH,cWt:cWt,caseCube:caseCube,ti:tiI,hi:hiI,cases:cases,layers:layers,pL:pL,pW:pW,
+            hProd:hProd,hPal:hPal,wProd:wProd,wPal:wPal,cube:cube,footCube:footCube};
+  }
+
+  function copy(){
+    var r = last || {};
+    var lines = [
+      "CASE: " + fmt(r.cL,2) + " x " + fmt(r.cW,2) + " x " + fmt(r.cH,2) + " in, " + fmt(r.cWt,2) + " lb, " + fmt(r.caseCube,3) + " cu ft",
+      "TI x HI: " + fmt(r.ti,0) + " x " + fmt(r.hi,0) + (r.cases ? " (" + fmt(r.cases,0) + " cases, " + fmt(r.layers,0) + " layers)" : ""),
+      "LPN: " + fmt(r.pL,2) + " x " + fmt(r.pW,2) + " in, height " + fmt(r.hProd,2) + " in product / " + fmt(r.hPal,2) + " in with pallet",
+      "Weight: " + fmt(r.wProd,1) + " lb product / " + fmt(r.wPal,1) + " lb with pallet",
+      "Cube: " + fmt(r.cube,3) + " cu ft (footprint " + fmt(r.footCube,3) + " cu ft)"
+    ];
+    var text = lines.join("\n");
+    function done(){ var t = $("toast"); t.classList.add("show"); setTimeout(function(){ t.classList.remove("show"); }, 1400); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(text); done(); });
+    } else { fallback(text); done(); }
+  }
+  function fallback(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+  }
+  function reset(){
+    ids.forEach(function(id){ $(id).value = defaults[id] || ""; });
+    $("maxHincl").checked = true;
+    calc();
+    $("cL").focus();
+  }
+
+  ids.forEach(function(id){ $(id).addEventListener("input", calc); });
+  $("maxHincl").addEventListener("change", calc);
+  $("copyBtn").addEventListener("click", copy);
+  $("resetBtn").addEventListener("click", reset);
+  calc();
+})();
+</script>
+</body>
+</html>
